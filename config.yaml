@@ -1,0 +1,45 @@
+settings:
+  # Intervallo predefinito tra un controllo e l'altro (in secondi)
+  default_interval_seconds: 60
+  # Jitter casuale in secondi aggiunto/sottratto per evitare chiamate a intervalli identici
+  jitter_seconds: 15
+  # Pausa prudente minima tra due chiamate successive all'API (in secondi)
+  rate_limit_delay_seconds: 3.0
+  # Percorso del database SQLite locale
+  database_path: "data/vinted_bot.db"
+  # Dominio di riferimento
+  domain: "vinted.it"
+
+searches:
+  - name: "Ralph Lauren Uomo"
+    keywords: ["ralph lauren", "maglione ralph lauren"]
+    exclude_keywords: ["fake", "replica", "danneggiato", "rovinato"]
+    price_min: 0.0
+    price_max: 25.0
+    brand: "Ralph Lauren"
+    sizes: ["S", "M", "L"]
+    conditions: ["Nuovo", "Ottimo"]
+    order: "newest_first"
+    check_interval_seconds: 15
+    notify_on_startup: true
+    enabled: true
+
+  - name: "Giochi Nintendo Switch"
+    keywords: ["nintendo switch", "zelda", "mario"]
+    exclude_keywords: ["solo custodia", "cover", "manuale", "digitale", "account"]
+    price_min: 10.0
+    price_max: 35.0
+    order: "newest_first"
+    check_interval_seconds: 60
+    enabled: false  
+
+  - name: "Giacca Vintage Levis"
+    keywords: ["giacca jeans vintage", "sherpa"]
+    exclude_keywords: ["bambino", "strappato", "macchiato"]
+    brand: "Levi's"
+    price_min: 20.0
+    price_max: 70.0
+    sizes: ["M", "L"]
+    order: "newest_first"
+    check_interval_seconds: 90
+    enabled: false
