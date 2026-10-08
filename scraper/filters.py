@@ -28,9 +28,14 @@ class ItemFilter:
         if rule.price_min is not None and item.price < rule.price_min:
             return False
 
-        # 2. Filtro Prezzo Massimo
+        # 2. Filtro Prezzo Massimo Articolo
         if rule.price_max is not None and item.price > rule.price_max:
             return False
+
+        # 2.1 Filtro Prezzo Totale Massimo (con protezione acquirenti Vinted)
+        if rule.max_total_price is not None and item.total_price is not None:
+            if item.total_price > rule.max_total_price:
+                return False
 
         # 3. Parole da escludere (se anche solo una è presente nel titolo o brand -> scarta)
         for exc in rule.exclude_keywords:
@@ -38,19 +43,33 @@ class ItemFilter:
             if exc_clean and exc_clean in full_text:
                 return False
 
-        # 4. Parole chiave richieste
-        # Gestisce sia liste separate che stringhe con virgole inserite dall'utente
-        raw_keywords = []
-        for kw in rule.keywords:
-            for part in kw.split(","):
-                part_clean = cls._normalize(part)
-                if part_clean:
-                    raw_keywords.append(part_clean)
+        # 4. Filtro Parole Chiave Obbligatorie (AND - devono essere presenti tutte)
+        if rule.all_keywords:
+            for kw in rule.all_keywords:
+                kw_clean = cls._normalize(kw)
+                if kw_clean and kw_clean not in full_text:
+                    return False
 
-        if raw_keywords:
-            # Se l'utente ha specificato parole chiave, verifica che almeno la prima (o il brand) sia presente
-            # Se ci sono parole chiave separate, consideriamo positivo se il testo soddisfa la query
-            pass
+        # 4.1 Filtro Parole Chiave Alternative (OR - basta che ne sia presente almeno una)
+        if rule.any_keywords:
+            matched_any = False
+            for kw in rule.any_keywords:
+                kw_clean = cls._normalize(kw)
+                if kw_clean and kw_clean in full_text:
+                    matched_any = True
+                    break
+            if not matched_any:
+                return False
+
+        # 4.2 Reputazione e Feedback Venditore (Anti-Scam)
+        if rule.min_seller_feedback_count is not None:
+            seller_feedbacks = item.seller_feedback_count if item.seller_feedback_count is not None else 0
+            if seller_feedbacks < rule.min_seller_feedback_count:
+                return False
+
+        if rule.min_seller_rating is not None and item.seller_rating is not None:
+            if item.seller_rating < rule.min_seller_rating:
+                return False
 
         # 5. Filtro Brand
         if rule.brand:

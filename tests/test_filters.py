@@ -95,3 +95,51 @@ def test_filter_brand_matching():
 
     assert ItemFilter.matches(item_nike, rule) is True
     assert ItemFilter.matches(item_adidas, rule) is False
+
+
+def test_filter_any_and_all_keywords():
+    item = make_item(title="Maglione girocollo Ralph Lauren lana blu")
+
+    # any_keywords (OR): basta che una combaci
+    rule_any_ok = SearchRule(name="Any OK", any_keywords=["felpa", "maglione", "cardigan"])
+    rule_any_fail = SearchRule(name="Any Fail", any_keywords=["piumino", "giacca"])
+    assert ItemFilter.matches(item, rule_any_ok) is True
+    assert ItemFilter.matches(item, rule_any_fail) is False
+
+    # all_keywords (AND): devono essere presenti tutte
+    rule_all_ok = SearchRule(name="All OK", all_keywords=["maglione", "lana"])
+    rule_all_fail = SearchRule(name="All Fail", all_keywords=["maglione", "seta"])
+    assert ItemFilter.matches(item, rule_all_ok) is True
+    assert ItemFilter.matches(item, rule_all_fail) is False
+
+
+def test_filter_seller_reputation():
+    item_good_seller = make_item()
+    item_good_seller.seller_feedback_count = 15
+    item_good_seller.seller_rating = 4.8
+
+    item_bad_seller = make_item()
+    item_bad_seller.seller_feedback_count = 0
+    item_bad_seller.seller_rating = 0.0
+
+    rule_reputation = SearchRule(
+        name="Reputation",
+        min_seller_feedback_count=3,
+        min_seller_rating=4.0
+    )
+
+    assert ItemFilter.matches(item_good_seller, rule_reputation) is True
+    assert ItemFilter.matches(item_bad_seller, rule_reputation) is False
+
+
+def test_url_parser():
+    from scraper.url_parser import parse_vinted_url
+    url = "https://www.vinted.it/catalog?catalog[]=1206&brand_ids[]=88&size_ids[]=207,208&price_to=30&order=newest_first"
+    params = parse_vinted_url(url)
+
+    assert params["catalog_ids"] == "1206"
+    assert params["brand_ids"] == "88"
+    assert "207" in params["size_ids"]
+    assert params["price_to"] == "30"
+    assert params["order"] == "newest_first"
+

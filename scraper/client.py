@@ -5,6 +5,7 @@ from typing import List, Optional, Dict, Any
 from curl_cffi import requests
 from config.models import SearchRule
 from scraper.models import VintedItem
+from scraper.url_parser import parse_vinted_url
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +28,25 @@ class VintedClient:
         self.session: Optional[requests.Session] = None
         self.token: Optional[str] = None
         self._last_request_time: float = 0.0
+        self._user_cache: Dict[int, Dict[str, Any]] = {}
         self._init_session()
+
+    def get_user_profile(self, user_id: int) -> Optional[Dict[str, Any]]:
+        """Recupera il profilo del venditore (feedback, rating) con cache in memoria."""
+        if not user_id:
+            return None
+        if user_id in self._user_cache:
+            return self._user_cache[user_id]
+
+        try:
+            resp = self.session.get(f"https://www.{self.domain}/api/v2/users/{user_id}", timeout=10)
+            if resp.status_code == 200:
+                user_data = resp.json().get("user", {})
+                self._user_cache[user_id] = user_data
+                return user_data
+        except Exception as e:
+            logger.debug(f"Impossibile recuperare profilo venditore {user_id}: {e}")
+        return None
 
     def _init_session(self) -> None:
         """Inizializza una nuova sessione con fingerprint Chrome TLS e recupera i cookie da Vinted."""
@@ -75,15 +94,25 @@ class VintedClient:
         Restituisce una lista di VintedItem.
         """
         endpoint = f"https://api.{self.domain}/svc-catalogue/items"
-        
-        # Costruisce i parametri query supportati dall'API di Vinted
-        params: Dict[str, Any] = {
-            "search_text": rule.query_text,
-            "order": rule.order or "newest_first",
-            "per_page": per_page,
-            "page": 1,
-        }
 
+        # 1. Se è specificato un vinted_url, estrae i parametri ufficiali
+        params: Dict[str, Any] = {}
+        if rule.vinted_url:
+            url_params = parse_vinted_url(rule.vinted_url)
+            params.update(url_params)
+            logger.debug(f"Parametri estratti da vinted_url per '{rule.name}': {url_params}")
+
+        # 2. Imposta parametri base e override manuali
+        if "order" not in params:
+            params["order"] = rule.order or "newest_first"
+        params["per_page"] = per_page
+        params["page"] = 1
+
+        # Parole chiave manuali (se specificate e non già presenti dall'URL)
+        if rule.query_text and "search_text" not in params:
+            params["search_text"] = rule.query_text
+
+        # Override manuale prezzi se impostati
         if rule.price_min is not None:
             params["price_from"] = rule.price_min
         if rule.price_max is not None:
@@ -103,6 +132,22 @@ class VintedClient:
                         VintedItem.from_api_dict(item_data, domain=self.domain)
                         for item_data in raw_items
                     ]
+
+                    # Arricchimento dati reputazione venditore (se la regola richiede filtri venditore)
+                    needs_seller_check = bool(
+                        rule.min_seller_feedback_count is not None or rule.min_seller_rating is not None
+                    )
+                    if needs_seller_check:
+                        for item in items:
+                            if item.seller_id:
+                                profile = self.get_user_profile(item.seller_id)
+                                if profile:
+                                    item.seller_feedback_count = profile.get("feedback_count")
+                                    # feedback_reputation è un valore tra 0 e 1.0 (lo convertiamo in stelle da 1 a 5)
+                                    raw_rep = profile.get("feedback_reputation")
+                                    if raw_rep is not None:
+                                        item.seller_rating = round(float(raw_rep) * 5.0, 1)
+
                     logger.info(f"Ricerca '{rule.name}': trovati {len(items)} annunci da API.")
                     return items
 

@@ -16,6 +16,9 @@ class VintedItem:
     size: Optional[str]
     condition: Optional[str]
     seller_name: Optional[str]
+    seller_id: Optional[int] = None
+    seller_feedback_count: Optional[int] = None
+    seller_rating: Optional[float] = None
     raw_data: Dict[str, Any] = field(default_factory=dict)
 
     @classmethod
@@ -59,6 +62,7 @@ class VintedItem:
         # Venditore
         user = data.get("user") or {}
         seller_name = user.get("login")
+        seller_id = int(user.get("id")) if user.get("id") else None
 
         return cls(
             id=item_id,
@@ -72,5 +76,6 @@ class VintedItem:
             size=size,
             condition=condition,
             seller_name=seller_name,
+            seller_id=seller_id,
             raw_data=data
         )

@@ -11,35 +11,41 @@ settings:
   domain: "vinted.it"
 
 searches:
-  - name: "Ralph Lauren Uomo"
-    keywords: ["ralph lauren", "maglione ralph lauren"]
-    exclude_keywords: ["fake", "replica", "danneggiato", "rovinato"]
-    price_min: 0.0
-    price_max: 25.0
+  - name: "Felpa Ralph Lauren Uomo"
+    # Modalità 1: Parole chiave con logica OR (basta che il titolo contenga una di queste)
+    any_keywords: ["felpa", "maglione", "cardigan", "hoodie"]
     brand: "Ralph Lauren"
+    price_min: 0.0
+    price_max: 20.0
     sizes: ["S", "M", "L"]
     conditions: ["Nuovo", "Ottimo"]
+    exclude_keywords: ["fake", "replica", "danneggiato", "rovinato", "bambino"]
+    # Filtro anti-truffa opzionale: scarta venditori con meno di 2 recensioni
+    # min_seller_feedback_count: 2
     order: "newest_first"
     check_interval_seconds: 15
     notify_on_startup: true
+    enabled: false
+
+  - name: "Polo Ralph Lauren"
+    any_keywords: ["polo", "polo manica lunga"]
+    brand: "Ralph Lauren"
+    price_min: 0.0
+    price_max: 20.0
+    sizes: ["S", "M", "L"]
+    conditions: ["Nuovo", "Ottimo"]
+    exclude_keywords: ["fake", "replica", "danneggiato", "rovinato", "macchiata", "bambino"]
+    order: "newest_first"
+    check_interval_seconds: 15
+    notify_on_startup: true
+    enabled: false
+
+  # Modalità 2 (Esempio con link diretto): Vai su Vinted, imposta i filtri e incolla l'URL!
+  - name: "Ralph Lauren da url"
+    vinted_url: "https://www.vinted.it/catalog?search_text=ralph%20lauren%20uomo&size_ids[]=207&size_ids[]=208&size_ids[]=209&page=1&time=1791496591&status_ids[]=1&status_ids[]=2&price_to=20&currency=EUR&price_from=0&order=newest_first"
+    exclude_keywords: ["fake", "replica", "macchiato", "bambino", "rovinato"]
+    # min_seller_feedback_count: 3
+    check_interval_seconds: 6
+    notify_on_startup: true
     enabled: true
 
-  - name: "Giochi Nintendo Switch"
-    keywords: ["nintendo switch", "zelda", "mario"]
-    exclude_keywords: ["solo custodia", "cover", "manuale", "digitale", "account"]
-    price_min: 10.0
-    price_max: 35.0
-    order: "newest_first"
-    check_interval_seconds: 60
-    enabled: false  
-
-  - name: "Giacca Vintage Levis"
-    keywords: ["giacca jeans vintage", "sherpa"]
-    exclude_keywords: ["bambino", "strappato", "macchiato"]
-    brand: "Levi's"
-    price_min: 20.0
-    price_max: 70.0
-    sizes: ["M", "L"]
-    order: "newest_first"
-    check_interval_seconds: 90
-    enabled: false

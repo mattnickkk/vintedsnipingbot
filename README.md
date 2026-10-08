@@ -110,22 +110,41 @@ settings:
   domain: "vinted.it"               # Dominio di riferimento
 ```
 
-### Come aggiungere una nuova ricerca (`searches`)
-Per aggiungere una ricerca, aggiungi un blocco sotto `searches`:
+### Due Modalità di Ricerca a Tua Scelta
 
+#### Modalità A: Link Diretto da Vinted (Super Veloce e Preciso)
+Vai su Vinted (dal browser del PC o dello smartphone), imposta la categoria, le taglie, il brand e il prezzo, poi **copia l'URL dalla barra degli indirizzi e incollalo**:
 ```yaml
 searches:
-  - name: "Nome univoco della ricerca"
-    keywords: ["parola 1", "parola 2"]      # Parole chiave cercate su Vinted
-    exclude_keywords: ["fake", "replica"]   # Annunci scartati se contengono queste parole
-    price_min: 20.0                         # Prezzo minimo (opzionale)
-    price_max: 80.0                         # Prezzo massimo (opzionale)
-    brand: "Nike"                           # Marca richiesta (opzionale)
-    sizes: ["42", "42.5", "M"]              # Taglie accettate (opzionale)
-    conditions: ["Nuovo", "Ottimo"]         # Condizioni accettate (opzionale)
-    order: "newest_first"                   # Ordinamento (consigliato: newest_first)
-    check_interval_seconds: 45              # Intervallo specifico per questa ricerca (opzionale)
-    enabled: true                           # true per monitorare, false per disattivare
+  - name: "Maglioni Ralph Lauren da Link"
+    vinted_url: "https://www.vinted.it/catalog?catalog[]=1206&brand_ids[]=88&size_ids[]=207,208&price_to=30&order=newest_first"
+    exclude_keywords: ["fake", "replica", "macchiato"]
+    min_seller_feedback_count: 2    # Ignora venditori con meno di 2 recensioni (anti-truffa)
+    check_interval_seconds: 15
+    notify_on_startup: true
+    enabled: true
+```
+*Il bot estrae automaticamente tutti gli ID interni di categoria, taglia e brand direttamente da Vinted!*
+
+#### Modalità B: Configurazione Manuale Avanzata
+```yaml
+searches:
+  - name: "Felpe e Maglioni Ralph Lauren"
+    any_keywords: ["felpa", "maglione", "cardigan"]   # Logica OR: basta che ci sia almeno una parola
+    all_keywords: ["uomo"]                             # Logica AND: questa parola deve essere presente
+    exclude_keywords: ["fake", "replica", "danneggiato"] # NOT: parole vietate
+    brand: "Ralph Lauren"
+    price_min: 0.0
+    price_max: 25.0
+    max_total_price: 30.0                             # Prezzo massimo totale con commissioni Vinted
+    sizes: ["S", "M", "L"]
+    conditions: ["Nuovo", "Ottimo"]                   # Solo in italiano: riconosce qualsiasi lingua Vinted!
+    min_seller_feedback_count: 2                      # Filtro venditore con almeno 2 recensioni
+    min_seller_rating: 4.0                            # Valutazione minima venditore (su 5 stelle)
+    order: "newest_first"
+    check_interval_seconds: 15
+    notify_on_startup: true                           # Notifica subito all'avvio
+    enabled: true
 ```
 
 ### Esempi Pratici di Ricerche
