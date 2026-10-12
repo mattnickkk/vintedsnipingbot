@@ -83,7 +83,30 @@ class VintedSnipingBot:
             bot_controller=self.controller
         )
 
-        self._tasks: list[asyncio.Task] = []
+        self.config_path = config_path
+        self._cmd_task: Optional[asyncio.Task] = None
+        self._search_tasks: list[asyncio.Task] = []
+
+    def reload_config(self, new_config: Optional[AppConfig] = None) -> None:
+        """Ricarica a caldo le ricerche senza fermare il bot o il polling Telegram."""
+        if new_config:
+            self.config = new_config
+        else:
+            self.config = load_config(self.config_path)
+
+        # Interrompe solo i vecchi cicli di ricerca
+        for t in self._search_tasks:
+            t.cancel()
+        self._search_tasks.clear()
+
+        if not self.controller.is_running:
+            return
+
+        enabled_searches = [s for s in self.config.searches if s.enabled]
+        logger.info(f"🔄 Configurazione aggiornata: {len(enabled_searches)} ricerche attive riavviate.")
+        for search_rule in enabled_searches:
+            task = asyncio.create_task(self._monitor_search_loop(search_rule))
+            self._search_tasks.append(task)
 
     async def _monitor_search_loop(self, rule: SearchRule) -> None:
         """Loop asincrono di monitoraggio dedicato a una singola ricerca."""
@@ -209,27 +232,27 @@ class VintedSnipingBot:
         logger.info(f"Avvio Vinted Sniping Bot con {len(enabled_searches)} ricerche abilitate.")
 
         # Avvia il polling dei comandi Telegram in background (se configurato)
-        cmd_task = asyncio.create_task(self.cmd_handler.start_polling())
-        self._tasks.append(cmd_task)
+        self._cmd_task = asyncio.create_task(self.cmd_handler.start_polling())
 
         # Avvia un loop asincrono per ogni ricerca attiva
         for search_rule in enabled_searches:
             task = asyncio.create_task(self._monitor_search_loop(search_rule))
-            self._tasks.append(task)
+            self._search_tasks.append(task)
 
-        # Attende tutti i task fino a interruzione
-        try:
-            await asyncio.gather(*self._tasks)
-        except asyncio.CancelledError:
-            logger.info("Task interrotti con successo.")
+        # Attende finché il bot è in esecuzione
+        while self.controller.is_running:
+            await asyncio.sleep(1)
 
     def stop(self) -> None:
         """Ferma il bot e cancella i task pendenti."""
         logger.info("Arresto in corso...")
         self.controller.is_running = False
         self.cmd_handler.stop()
-        for t in self._tasks:
+        if self._cmd_task:
+            self._cmd_task.cancel()
+        for t in self._search_tasks:
             t.cancel()
+        self._search_tasks.clear()
 
 
 async def main():

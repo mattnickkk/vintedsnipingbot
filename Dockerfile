@@ -23,6 +23,7 @@ COPY . .
 RUN mkdir -p /app/data /app/logs
 
 # Volume per salvare database e log fuori dal container
-VOLUME ["/app/data", "/app/logs"]
+# Espone la porta per la dashboard web
+EXPOSE 8000
 
-CMD ["python", "main.py"]
+CMD ["python", "server.py"]

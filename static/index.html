@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vinted Sniper — Control Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">VINTED<span class="highlight">SNIPER</span></span>
+          <span class="brand-sub">Auto-Monitor & Bot</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          Dashboard & Feed
+        </button>
+        <button class="nav-item" data-tab="searches">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Ricerche
+          <span class="badge" id="searches-count-badge">0</span>
+        </button>
+        <button class="nav-item" data-tab="logs">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          Console Live
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Impostazioni
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="telegram-status" id="sidebar-tg-status">
+          <span class="status-dot online"></span>
+          <span>Telegram Connesso</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- HEADER BAR -->
+      <header class="top-bar">
+        <div class="header-status">
+          <div class="status-pill active" id="bot-status-pill">
+            <span class="pulsing-dot"></span>
+            <span id="bot-status-text">BOT IN ESECUZIONE</span>
+          </div>
+          <span class="last-check" id="last-check-text">Ultimo controllo: In attesa...</span>
+        </div>
+
+        <div class="header-actions">
+          <button class="btn btn-warning" id="btn-toggle-bot">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            <span id="btn-toggle-text">Pausa</span>
+          </button>
+          <button class="btn btn-primary" id="btn-open-new-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nuova Ricerca
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: DASHBOARD & FEED -->
+      <section class="tab-pane active" id="tab-dashboard">
+        <!-- STATS GRID -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon purple">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </div>
+            <div class="stat-data">
+              <span class="stat-value" id="stat-total-items">0</span>
+              <span class="stat-label">Annunci Nel Database</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </div>
+            <div class="stat-data">
+              <span class="stat-value" id="stat-notified-items">0</span>
+              <span class="stat-label">Notifiche Telegram Inviate</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon cyan">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="stat-data">
+              <span class="stat-value" id="stat-active-searches">0</span>
+              <span class="stat-label">Ricerche Monitorate</span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-icon orange">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <div class="stat-data">
+              <span class="stat-value" id="stat-speed">~5s</span>
+              <span class="stat-label">Velocità di Scansione</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- FEED HEADER -->
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Feed Annunci Recenti</h2>
+            <p class="section-sub">Gli ultimi articoli intercettati e salvati in tempo reale da Vinted</p>
+          </div>
+          <div class="feed-controls">
+            <select id="feed-filter-search" class="select-input">
+              <option value="">Tutte le Ricerche</option>
+            </select>
+            <button class="btn btn-secondary btn-icon" id="btn-refresh-feed" title="Aggiorna Feed">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- ITEMS GRID -->
+        <div class="items-grid" id="items-grid">
+          <div class="empty-state">
+            <div class="empty-icon">⏳</div>
+            <h3>Caricamento annunci in corso...</h3>
+            <p>Se il bot è appena partito, gli articoli appariranno qui a breve.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: RICERCHE -->
+      <section class="tab-pane" id="tab-searches">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Gestione Ricerche Attive</h2>
+            <p class="section-sub">Configura, attiva o disattiva i tuoi filtri di sniping in tempo reale</p>
+          </div>
+          <button class="btn btn-primary" id="btn-open-new-search-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Aggiungi Ricerca
+          </button>
+        </div>
+
+        <div class="searches-grid" id="searches-grid">
+          <!-- Popolato dinamicamente da app.js -->
+        </div>
+      </section>
+
+      <!-- TAB 3: CONSOLE LIVE -->
+      <section class="tab-pane" id="tab-logs">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Console Log in Streaming</h2>
+            <p class="section-sub">Monitora l'attività del client TLS, le richieste API e le notifiche inviate</p>
+          </div>
+          <div class="feed-controls">
+            <button class="btn btn-secondary" id="btn-refresh-logs">Aggiorna Log</button>
+            <label class="auto-scroll-toggle">
+              <input type="checkbox" id="autoscroll-logs" checked> Auto-scroll
+            </label>
+          </div>
+        </div>
+
+        <div class="console-box" id="console-box">
+          <div class="console-output" id="console-output">
+            <span class="log-line">In attesa dei log del bot...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: IMPOSTAZIONI -->
+      <section class="tab-pane" id="tab-settings">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Impostazioni & Telegram</h2>
+            <p class="section-sub">Configura il token del bot, i ritardi di scansione e i parametri globali</p>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <form id="settings-form">
+            <div class="form-group">
+              <label>Telegram Bot Token</label>
+              <input type="password" id="input-tg-token" class="text-input" placeholder="Incolla nuovo token se vuoi modificarlo">
+              <small class="help-text">Attualmente configurato: <span id="label-tg-token-masked">Nessuno</span></small>
+            </div>
+
+            <div class="form-group">
+              <label>Telegram Chat ID</label>
+              <input type="text" id="input-tg-chat-id" class="text-input" placeholder="Es. 185355047">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Intervallo Predefinito (Secondi)</label>
+                <input type="number" id="input-default-interval" class="text-input" min="5" max="300" required>
+              </div>
+
+              <div class="form-group">
+                <label>Jitter Casuale (Secondi)</label>
+                <input type="number" id="input-jitter" class="text-input" min="0" max="60" required>
+              </div>
+
+              <div class="form-group">
+                <label>Pausa Minima Rate-Limit (Secondi)</label>
+                <input type="number" step="0.5" id="input-rate-limit" class="text-input" min="1" max="10" required>
+              </div>
+            </div>
+
+            <div class="form-group checkbox-group">
+              <label class="custom-checkbox">
+                <input type="checkbox" id="input-notify-startup">
+                <span class="checkmark"></span>
+                <strong>Notifica subito all'avvio (Salta Warm-up)</strong>
+              </label>
+              <small class="help-text">Se spuntato, invia immediatamente notifiche Telegram per tutti gli annunci già online trovati al primo controllo.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="btn-save-settings">Salva Modifiche</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL NUOVA / MODIFICA RICERCA -->
+  <div class="modal-overlay" id="search-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Nuova Ricerca Vinted</h3>
+        <button class="btn-close" id="btn-close-modal">&times;</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab-btn active" data-modaltab="tab-url">Link Diretto Vinted (Consigliato)</button>
+        <button class="modal-tab-btn" data-modaltab="tab-manual">Filtri Manuali</button>
+      </div>
+
+      <form id="search-form">
+        <input type="hidden" id="edit-search-name" value="">
+
+        <div class="form-group">
+          <label>Nome Identificativo Ricerca *</label>
+          <input type="text" id="modal-name" class="text-input" placeholder="Es. Maglioni Ralph Lauren S/M" required>
+        </div>
+
+        <!-- SOTTO-TAB 1: URL -->
+        <div class="modal-tab-pane active" id="modal-pane-url">
+          <div class="form-group">
+            <label>Incolla l'URL di Vinted *</label>
+            <input type="url" id="modal-url" class="text-input" placeholder="https://www.vinted.it/catalog?search_text=...">
+            <small class="help-text">
+              💡 Vai su <strong>vinted.it</strong>, seleziona categoria, taglie e filtri sul sito, poi copia e incolla qui l'URL della barra degli indirizzi!
+            </small>
+          </div>
+        </div>
+
+        <!-- SOTTO-TAB 2: FILTRI MANUALI -->
+        <div class="modal-tab-pane" id="modal-pane-manual">
+          <div class="form-group">
+            <label>Parole Chiave Alternative (Logica OR - separate da virgola)</label>
+            <input type="text" id="modal-any-kw" class="text-input" placeholder="maglione, felpa, pullover">
+            <small class="help-text">Basta che l'annuncio contenga almeno una di queste parole</small>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Brand / Marca</label>
+              <input type="text" id="modal-brand" class="text-input" placeholder="Ralph Lauren">
+            </div>
+            <div class="form-group">
+              <label>Taglie Accettate (separate da virgola)</label>
+              <input type="text" id="modal-sizes" class="text-input" placeholder="S, M, L, 42">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Prezzo Min (€)</label>
+              <input type="number" step="0.5" id="modal-price-min" class="text-input" placeholder="0">
+            </div>
+            <div class="form-group">
+              <label>Prezzo Max (€)</label>
+              <input type="number" step="0.5" id="modal-price-max" class="text-input" placeholder="25">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Condizioni (separate da virgola)</label>
+            <input type="text" id="modal-conditions" class="text-input" placeholder="Nuovo, Ottimo">
+            <small class="help-text">Scrivi solo in italiano: il bot mappa automaticamente francese, inglese e spagnolo!</small>
+          </div>
+        </div>
+
+        <!-- CAMPI COMUNI -->
+        <div class="form-group">
+          <label>Parole da Escludere (separate da virgola)</label>
+          <input type="text" id="modal-exclude-kw" class="text-input" placeholder="fake, replica, danneggiato, bambino">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Intervallo Controllo (secondi)</label>
+            <input type="number" id="modal-interval" class="text-input" value="15" min="5" max="300">
+          </div>
+
+          <div class="form-group">
+            <label>Minimo Recensioni Venditore</label>
+            <input type="number" id="modal-min-feedbacks" class="text-input" placeholder="Es. 2 (anti-truffa)">
+          </div>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <label class="custom-checkbox">
+            <input type="checkbox" id="modal-notify-startup" checked>
+            <span class="checkmark"></span>
+            <strong>Invia subito gli annunci all'avvio (Notifiche Immediate)</strong>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Annulla</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-search">Salva Ricerca</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

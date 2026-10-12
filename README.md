@@ -192,17 +192,31 @@ searches:
 
 ---
 
-## 🏃 Avvio del Bot
+## 🖥️ Web App Dashboard (Interfaccia Grafica)
 
-### Modalità Continua (Produzione / Background)
-Avvia il bot per il monitoraggio 24/7:
+Puoi avviare la dashboard grafica web con un solo comando:
+```bash
+python server.py
+```
+Apri il browser su: **`http://localhost:8000`**
+
+Dalla Dashboard puoi:
+- **Controllare il bot in tempo reale**: Mettere in pausa o riprendere con un pulsante.
+- **Vedere il Feed Annunci**: Galleria di card con foto ad alta risoluzione, prezzi, cali di prezzo e link diretti.
+- **Creare e Gestire Ricerche senza toccare file**: Incolli direttamente l'URL di Vinted o compili i filtri manuali tramite un modale interattivo.
+- **Monitorare i Log in Streaming**: Finestra terminale dark per vedere cosa sta facendo il bot in tempo reale.
+- **Configurare Impostazioni & Telegram**: Modifica token, intervalli e parametri dal browser.
+
+---
+
+## 🏃 Avvio del Bot (CLI Classica)
+
+Se invece vuoi eseguirlo solo da terminale senza interfaccia web:
 ```bash
 python main.py
 ```
-Per interrompere in qualsiasi momento, premi `Ctrl + C`. Il bot eseguirà una chiusura ordinata rilasciando le connessioni.
 
-### Modalità Dry-Run / Scansione Singola (`--once`)
-Utile per testare la configurazione o se vuoi eseguire il bot saltuariamente (ad esempio tramite un cron job di sistema):
+Per scansione singola di test:
 ```bash
 python main.py --once
 ```
@@ -212,7 +226,6 @@ python main.py --once
 ## 📱 Comandi Telegram
 
 Quando il bot è in esecuzione, puoi inviargli i seguenti messaggi dalla chat Telegram autorizzata:
-
 - `/status` : Mostra se il bot è attivo, il numero di annunci registrati nel DB, le notifiche inviate e l'orario dell'ultimo controllo.
 - `/lista_ricerche` : Mostra tutte le ricerche configurate in `config.yaml`, i relativi filtri di prezzo e gli intervalli.
 - `/pause` : Mette temporaneamente in pausa le notifiche senza spegnere il bot.
@@ -222,41 +235,22 @@ Quando il bot è in esecuzione, puoi inviargli i seguenti messaggi dalla chat Te
 
 ## 🧪 Esecuzione dei Test Unitari
 
-Per eseguire la suite di test automatizzati:
 ```bash
 pytest -v
 ```
 
-Tutti i test verificano:
-- Validità dei filtri (parole chiave incluse ed escluse, range prezzi, brand, taglie)
-- Logica di warm-up (nessuna notifica al primo avvio)
-- Deduplicazione e rilevamento dei cali di prezzo
-- Validazione schema Pydantic e rilevamento di nomi ricerca duplicati
-
 ---
 
-## 🐳 Esecuzione con Docker
+## 🐳 Deploy Rapido con Docker & Docker Compose
 
-Se vuoi eseguire il bot su un server Linux, un VPS o una Raspberry Pi:
+Per deployare la Web App e il Bot 24/7 su VPS, server cloud o Raspberry Pi:
 
-### 1. Costruisci l'immagine Docker
 ```bash
-docker build -t vinted-sniping-bot .
+docker compose up -d --build
 ```
+La Dashboard sarà accessibile all'indirizzo `http://tuo-server-ip:8000`.
 
-### 2. Avvia il container con i volumi persistenti
+Per vedere i log del container:
 ```bash
-docker run -d \
-  --name vinted-bot \
-  --restart unless-stopped \
-  --env-file .env \
-  -v $(pwd)/config.yaml:/app/config.yaml \
-  -v $(pwd)/data:/app/data \
-  -v $(pwd)/logs:/app/logs \
-  vinted-sniping-bot
-```
-
-### 3. Visualizza i log in tempo reale
-```bash
-docker logs -f vinted-bot
+docker compose logs -f
 ```

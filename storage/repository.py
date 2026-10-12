@@ -137,3 +137,41 @@ class ItemRepository:
                 "total_searches": total_searches,
                 "last_checked_at": last_checked or "Nessun controllo effettuato"
             }
+
+    def get_recent_items(self, limit: int = 60, search_name: Optional[str] = None) -> List[Dict[str, Any]]:
+        """Restituisce gli annunci più recenti memorizzati nel database per la dashboard."""
+        with self.db.get_connection() as conn:
+            if search_name:
+                rows = conn.execute(
+                    """
+                    SELECT id, search_name, title, price, total_price, currency,
+                           url, photo_url, brand, size, condition, seller_name,
+                           first_seen_at, last_price, notified
+                    FROM items
+                    WHERE search_name = ?
+                    ORDER BY first_seen_at DESC, id DESC
+                    LIMIT ?
+                    """,
+                    (search_name, limit)
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT id, search_name, title, price, total_price, currency,
+                           url, photo_url, brand, size, condition, seller_name,
+                           first_seen_at, last_price, notified
+                    FROM items
+                    ORDER BY first_seen_at DESC, id DESC
+                    LIMIT ?
+                    """,
+                    (limit,)
+                ).fetchall()
+
+            return [dict(r) for r in rows]
+
+    def clear_search_data(self, search_name: str) -> None:
+        """Rimuove lo stato e gli annunci di una ricerca specifica."""
+        with self.db.get_connection() as conn:
+            conn.execute("DELETE FROM searches_state WHERE search_name = ?", (search_name,))
+            conn.execute("DELETE FROM items WHERE search_name = ?", (search_name,))
+            conn.commit()

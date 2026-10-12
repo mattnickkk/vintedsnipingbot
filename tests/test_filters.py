@@ -137,9 +137,9 @@ def test_url_parser():
     url = "https://www.vinted.it/catalog?catalog[]=1206&brand_ids[]=88&size_ids[]=207,208&price_to=30&order=newest_first"
     params = parse_vinted_url(url)
 
-    assert params["catalog_ids"] == "1206"
-    assert params["brand_ids"] == "88"
-    assert "207" in params["size_ids"]
+    assert params["attribute_ids[catalog]"] == "1206"
+    assert params["attribute_ids[brand]"] == "88"
+    assert "207" in params["attribute_ids[size]"]
     assert params["price_to"] == "30"
     assert params["order"] == "newest_first"
 
